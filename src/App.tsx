@@ -580,6 +580,50 @@ const CSS = `
     .product__meta { flex-direction: column; gap: 2px; }
   }
 
+  /* ── LANDING (locked page) ── */
+  .landing { display: grid; grid-template-columns: 1.05fr 1fr; min-height: 100svh; background: var(--white); }
+  .landing__img { position: relative; overflow: hidden; min-height: 100svh; }
+  .landing__img img { object-position: center 30%; }
+  .landing__img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(20,8,2,.35), transparent 50%); }
+  .landing__body {
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+    padding: clamp(40px, 6vw, 96px); gap: 0;
+  }
+  .landing__logo { height: clamp(150px, 17vw, 220px); width: auto; margin: -44px 0 -6px -28px; mix-blend-mode: multiply; }
+  .landing__eyebrow { font-size: 10px; letter-spacing: .4em; text-transform: uppercase; font-weight: 500; margin-bottom: 22px; }
+  .landing__heading {
+    font-family: var(--font-display); font-weight: 500; font-style: italic;
+    font-size: clamp(44px, 6.5vw, 92px); line-height: .96; letter-spacing: -.02em;
+    color: var(--brown); margin-bottom: 26px;
+  }
+  .landing__sub { font-size: clamp(14px, 1.4vw, 17px); line-height: 1.85; font-weight: 500; opacity: .85; max-width: 420px; margin-bottom: 36px; }
+  .landing__form { display: flex; width: 100%; max-width: 460px; }
+  .landing__input {
+    flex: 1; min-width: 0; padding: 16px 20px; border: 1px solid rgba(61,26,8,.3); border-right: none;
+    background: transparent; outline: none; font-size: 12px; letter-spacing: .06em; color: var(--brown);
+  }
+  .landing__input:focus { border-color: var(--brown); }
+  .landing__input::placeholder { color: rgba(61,26,8,.4); }
+  .landing__btn {
+    padding: 16px 26px; background: var(--brown); color: #fff; border: 1px solid var(--brown);
+    font-size: 10px; letter-spacing: .3em; text-transform: uppercase; font-weight: 500; white-space: nowrap;
+    transition: background .22s ease, color .22s ease;
+  }
+  .landing__btn:hover:not(:disabled) { background: transparent; color: var(--brown); }
+  .landing__btn:disabled { opacity: .6; cursor: default; }
+  .landing__msg { margin-top: 14px; font-size: 11px; letter-spacing: .08em; font-weight: 500; min-height: 1.5em; }
+  .landing__msg--err { color: var(--terracotta); }
+  .landing__consent { margin-top: 6px; font-size: 10px; line-height: 1.7; opacity: .6; font-weight: 500; max-width: 460px; }
+  .landing__thumbs { display: flex; gap: 10px; margin-top: clamp(28px, 4vw, 48px); }
+  .landing__thumbs div { width: 72px; aspect-ratio: 3/4; overflow: hidden; background: var(--cream-tint); }
+  .landing__foot { margin-top: clamp(24px, 3vw, 40px); font-size: 9px; letter-spacing: .26em; text-transform: uppercase; opacity: .6; font-weight: 500; }
+  @media(max-width:860px) {
+    .landing { grid-template-columns: 1fr; }
+    .landing__img { min-height: 42svh; height: 42svh; }
+    .landing__body { padding: 28px 24px 44px; }
+    .landing__logo { margin: -40px 0 -10px -36px; height: 170px; }
+  }
+
   /* ── FADE REVEAL ── */
   .fade { opacity:0; transform:translateY(28px); transition:opacity .9s var(--ease), transform .9s var(--ease); }
   .fade--d1 { transition-delay:.1s; }
@@ -1092,7 +1136,7 @@ function Campaign() {
     const submit = () => {
         if (!email.trim() || !email.includes("@")) { inputRef.current?.focus(); return; }
         setSent(true);
-        console.log("Waitlist:", email); // TODO: wire to Klaviyo / Resend / Mailchimp
+        subscribeToKlaviyo(email.trim(), "Awelewa website footer").catch(console.error);
     };
 
     return (
@@ -1188,9 +1232,119 @@ function Footer() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// APP
+// KLAVIYO + LAUNCH LOCK
+// Set in Vercel → Settings → Environment Variables (see SETUP notes):
+//   VITE_LAUNCHED=false|true      false/missing = landing page only
+//   VITE_KLAVIYO_PUBLIC_KEY       6-character Public API key (safe in frontend)
+//   VITE_KLAVIYO_LIST_ID          list ID of the "Waitlist" list
+//   VITE_PREVIEW_CODE             secret word to preview the full site: /?preview=WORD
 // ─────────────────────────────────────────────────────────────────────────────
-export default function App() {
+const ENV = (import.meta as unknown as { env: Record<string, string | undefined> }).env;
+const LAUNCHED = ENV.VITE_LAUNCHED === "true";
+
+async function subscribeToKlaviyo(email: string, source: string): Promise<void> {
+    const key = ENV.VITE_KLAVIYO_PUBLIC_KEY, list = ENV.VITE_KLAVIYO_LIST_ID;
+    if (!key || !list) {
+        if (ENV.DEV) { console.warn("Klaviyo not configured — dev mode, email not sent:", email); return; }
+        throw new Error("Klaviyo not configured");
+    }
+    const res = await fetch(`https://a.klaviyo.com/client/subscriptions/?company_id=${encodeURIComponent(key)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", revision: "2024-10-15" },
+        body: JSON.stringify({
+            data: {
+                type: "subscription",
+                attributes: {
+                    custom_source: source,
+                    profile: { data: { type: "profile", attributes: { email } } },
+                },
+                relationships: { list: { data: { type: "list", id: list } } },
+            },
+        }),
+    });
+    if (!res.ok) throw new Error(`Klaviyo ${res.status}`);
+}
+
+function siteUnlocked(): boolean {
+    if (LAUNCHED) return true;
+    try {
+        const code = new URLSearchParams(window.location.search).get("preview");
+        if (code && ENV.VITE_PREVIEW_CODE && code === ENV.VITE_PREVIEW_CODE) localStorage.setItem("aw-preview", "1");
+        return localStorage.getItem("aw-preview") === "1";
+    } catch { return false; }
+}
+
+function useStyles() {
+    useEffect(() => {
+        const id = "aw-styles";
+        if (document.getElementById(id)) return;
+        const el = document.createElement("style");
+        el.id = id; el.textContent = CSS;
+        document.head.prepend(el);
+    }, []);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LANDING — the locked "coming soon" page with email capture
+// ─────────────────────────────────────────────────────────────────────────────
+function Landing() {
+    useStyles();
+    const [email, setEmail] = useState("");
+    const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    const submit = async () => {
+        if (!/^\S+@\S+\.\S+$/.test(email.trim())) { setState("error"); inputRef.current?.focus(); return; }
+        setState("busy");
+        try { await subscribeToKlaviyo(email.trim(), "Awelewa landing page"); setState("done"); }
+        catch (e) { console.error(e); setState("error"); }
+    };
+
+    return (
+        <main className="landing">
+            <div className="landing__img"><img src={IMG.hero} alt="Àwéléwà campaign" /></div>
+            <div className="landing__body">
+                <img className="landing__logo" src={IMG.wordmark} alt="Àwéléwà" />
+                <p className="landing__eyebrow">Est. 2026 · Lagos</p>
+                <h1 className="landing__heading">Something<br />is coming.</h1>
+                <p className="landing__sub">
+                    Construction-led fashion with proportional intelligence. Join the list to be first
+                    to know when the collection launches.
+                </p>
+                {state === "done" ? (
+                    <p className="landing__msg">You're on the list — we'll be in touch.</p>
+                ) : (
+                    <>
+                        <div className="landing__form" role="form" aria-label="Join the list">
+                            <input ref={inputRef} type="email" className="landing__input" placeholder="Your email address"
+                                   value={email} autoComplete="email" aria-label="Email"
+                                   onChange={e => { setEmail(e.target.value); if (state === "error") setState("idle"); }}
+                                   onKeyDown={e => e.key === "Enter" && submit()} />
+                            <button className="landing__btn" onClick={submit} disabled={state === "busy"}>
+                                {state === "busy" ? "Sending…" : "Notify Me"}
+                            </button>
+                        </div>
+                        <p className={`landing__msg${state === "error" ? " landing__msg--err" : ""}`} role="status">
+                            {state === "error" ? "Please check your email address and try again." : ""}
+                        </p>
+                        <p className="landing__consent">By subscribing you agree to receive emails from Àwéléwà. Unsubscribe at any time.</p>
+                    </>
+                )}
+                <div className="landing__thumbs" aria-hidden="true">
+                    <div><img src={IMG.look} alt="" /></div>
+                    <div><img src={IMG.rack} alt="" /></div>
+                    <div><img src={IMG.beach} alt="" style={{ objectPosition: "left 85%" }} /></div>
+                </div>
+                <p className="landing__foot">Rooted in Yoruba Heritage</p>
+            </div>
+        </main>
+    );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SITE (the full shop website — shown once launched or via preview link)
+// ─────────────────────────────────────────────────────────────────────────────
+function Site() {
     const [cart, setCart] = useState<Record<string, number>>({});
     const [cartOpen, setCartOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
@@ -1236,4 +1390,12 @@ export default function App() {
             <Footer />
         </>
     );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROOT — landing page by default; full site when launched / previewing
+// ─────────────────────────────────────────────────────────────────────────────
+export default function App() {
+    const forceLanding = window.location.pathname.replace(/\/$/, "") === "/landing";
+    return forceLanding || !siteUnlocked() ? <Landing /> : <Site />;
 }
