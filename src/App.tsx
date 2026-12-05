@@ -621,8 +621,10 @@ const CSS = `
     .landing { display: flex; flex-direction: column; min-height: 100svh; }
     .landing__body { display: contents; }
     .landing__body > * { margin-left: 24px; margin-right: 24px; }
-    .landing__logo { order: -2; align-self: flex-start; height: 120px; margin: -26px 0 -30px 9px; }
-    .landing__img { order: -1; min-height: 0; height: 40svh; flex-shrink: 0; }
+    .landing { position: relative; }
+    .landing__logo { position: absolute; top: 0; left: 0; z-index: 3; height: 120px; margin: -22px 0 0 9px; mix-blend-mode: normal; filter: brightness(0) invert(1); opacity: .92; }
+    .landing__img { order: -1; min-height: 0; height: 44svh; flex-shrink: 0; }
+    .landing__img::after { background: linear-gradient(to bottom, rgba(20,8,2,.5), transparent 38%); }
     .landing__form { width: auto; max-width: none; }
     .landing__eyebrow { margin-top: 22px; margin-bottom: 12px; }
     .landing__heading { margin-bottom: 14px; }
