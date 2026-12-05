@@ -618,10 +618,17 @@ const CSS = `
   .landing__thumbs div { width: 72px; aspect-ratio: 3/4; overflow: hidden; background: var(--cream-tint); }
   .landing__foot { margin-top: clamp(24px, 3vw, 40px); font-size: 9px; letter-spacing: .26em; text-transform: uppercase; opacity: .6; font-weight: 500; }
   @media(max-width:860px) {
-    .landing { grid-template-columns: 1fr; }
-    .landing__img { min-height: 42svh; height: 42svh; }
-    .landing__body { padding: 28px 24px 44px; }
-    .landing__logo { margin: -40px 0 -10px -36px; height: 170px; }
+    .landing { display: flex; flex-direction: column; min-height: 100svh; }
+    .landing__body { display: contents; }
+    .landing__body > * { margin-left: 24px; margin-right: 24px; }
+    .landing__logo { order: -2; align-self: flex-start; height: 120px; margin: -26px 0 -30px 9px; }
+    .landing__img { order: -1; min-height: 0; height: 40svh; flex-shrink: 0; }
+    .landing__form { width: auto; max-width: none; }
+    .landing__eyebrow { margin-top: 22px; margin-bottom: 12px; }
+    .landing__heading { margin-bottom: 14px; }
+    .landing__sub { margin-bottom: 20px; }
+    .landing__thumbs { margin-top: 20px; }
+    .landing__foot { margin-top: 16px; margin-bottom: 28px; }
   }
 
   /* ── FADE REVEAL ── */
