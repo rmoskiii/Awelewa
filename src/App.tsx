@@ -630,8 +630,7 @@ const CSS = `
   .landing__btn:disabled { opacity: .6; cursor: default; }
   .landing__msg { margin-top: 14px; font-size: 11px; letter-spacing: .08em; font-weight: 500; min-height: 1.5em; }
   .landing__msg--err { color: var(--terracotta); }
-  .landing__consent { font-family: 'Lato', sans-serif; margin-top: 6px; font-size: 10px; line-height: 1.7; opacity: .6; font-weight: 500; max-width: 460px; }
-  .landing__thumbs { display: flex; gap: 10px; margin-top: clamp(28px, 4vw, 48px); }
+.landing__consent { font-family: 'Lato', sans-serif; margin-top: 6px; font-size: 10px; line-height: 1.7; opacity: .6; font-weight: 500; max-width: 460px; }  .landing__thumbs { display: flex; gap: 10px; margin-top: clamp(28px, 4vw, 48px); }
   .landing__thumbs div { width: 72px; aspect-ratio: 3/4; overflow: hidden; background: var(--cream-tint); }
   .landing__foot { margin-top: clamp(24px, 3vw, 40px); font-size: 9px; letter-spacing: .26em; text-transform: uppercase; opacity: .6; font-weight: 500; }
   @media(max-width:860px) {
