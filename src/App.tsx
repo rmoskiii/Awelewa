@@ -72,6 +72,7 @@ const CSS = `
     --sand:         #D6B297;
     --terracotta:   #9B4A1F;
     --cream-tint:   #F7F0E6;
+    --storm-blue:   #2E404E;
     --border:       rgba(61,26,8,.1);
     --pad-x:        clamp(20px, 5vw, 108px);
     --pad-y:        clamp(56px, 8vw, 120px);
@@ -606,7 +607,7 @@ const CSS = `
     padding: clamp(40px, 6vw, 96px); gap: 0;
   }
   .landing__logo { height: clamp(150px, 17vw, 220px); width: auto; margin: -44px 0 -6px -28px; mix-blend-mode: multiply; }
-  .landing__eyebrow { font-size: 10px; letter-spacing: .4em; text-transform: uppercase; font-weight: 500; margin-bottom: 22px; }
+  .landing__eyebrow { color: var(--storm-blue); font-size: 10px; letter-spacing: .4em; text-transform: uppercase; font-weight: 500; margin-bottom: 22px; }
   .landing__heading {
     font-family: var(--font-display); font-weight: 500; font-style: italic;
     font-size: clamp(44px, 6.5vw, 92px); line-height: .96; letter-spacing: -.02em;
@@ -621,11 +622,11 @@ const CSS = `
   .landing__input:focus { border-color: var(--brown); }
   .landing__input::placeholder { color: rgba(61,26,8,.4); }
   .landing__btn {
-    padding: 16px 26px; background: var(--brown); color: #fff; border: 1px solid var(--brown);
+    padding: 16px 26px; background: transparent; color: var(--storm-blue); border: 1px solid var(--storm-blue);
     font-size: 10px; letter-spacing: .3em; text-transform: uppercase; font-weight: 500; white-space: nowrap;
     transition: background .22s ease, color .22s ease;
   }
-  .landing__btn:hover:not(:disabled) { background: transparent; color: var(--brown); }
+  .landing__btn:hover:not(:disabled) { background: var(--storm-blue); color: #fff; }
   .landing__btn:disabled { opacity: .6; cursor: default; }
   .landing__msg { margin-top: 14px; font-size: 11px; letter-spacing: .08em; font-weight: 500; min-height: 1.5em; }
   .landing__msg--err { color: var(--terracotta); }
